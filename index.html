@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:image" content="https://autoescuelaambar.es/img/og.jpg">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("ambar-anim")==="no")document.documentElement.classList.add("sin-anim")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
@@ -108,7 +108,7 @@ p{margin:0 0 1em}
 .bocadillo{position:absolute;bottom:266px;left:calc(75% - 150px);background:#fff;border-radius:14px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:var(--sombra);white-space:nowrap}
 .bocadillo::after{content:"";position:absolute;right:28px;bottom:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
 .hero-arte{display:none}
-@media (prefers-reduced-motion:no-preference){
+@media screen{
   .perro-hero{animation:cruzar 2.1s cubic-bezier(.3,.7,.3,1) .35s both,bob .3s ease-in-out .35s 7 alternate}
   .perro-hero .pata{animation:paso .3s ease-in-out .35s 7 alternate}
   .perro-hero .cola{animation:cola .28s ease-in-out 2.5s 6 alternate}
@@ -281,10 +281,9 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
   .marchas li{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:14px;padding:14px 16px}
   .marchas .n{grid-row:span 2;margin:0}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-}
+html.sin-anim{scroll-behavior:auto}
+html.sin-anim *,html.sin-anim *::before,html.sin-anim *::after{animation:none!important;transition:none!important}
+.btn-anim{background:none;border:0;padding:6px 0;margin-top:10px;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
 
 /* Páginas de centro */
 .ficha{align-self:start}
@@ -325,7 +324,7 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
 /* mascota */
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .mascota-grande{width:min(250px,60vw);height:auto;margin-inline:auto;filter:drop-shadow(0 14px 16px rgba(43,46,51,.22))}
-@media (prefers-reduced-motion:no-preference){.mascota-grande{animation:flota 3.2s ease-in-out infinite alternate}}
+@media screen{.mascota-grande{animation:flota 3.2s ease-in-out infinite alternate}}
 @keyframes flota{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-8px) rotate(1.5deg)}}
 .miedo .fondo{display:grid;place-items:center;aspect-ratio:1;width:min(320px,80vw);margin-inline:auto;border-radius:50%;background:radial-gradient(circle at 50% 40%,#FFE4B0,#FFD27A 70%)}
 /* por qué Ámbar */
@@ -350,7 +349,7 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
 .tramo{position:absolute;left:0;right:0;bottom:80px;height:70px;z-index:3;pointer-events:none;clip-path:inset(-30px 0 0 0)}
 .tramo .auto{position:absolute;bottom:0;left:6%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
 .tramo .a1{width:116px}.tramo .a2{width:124px;display:none}
-@media (prefers-reduced-motion:no-preference){
+@media screen{
   .tramo .a2{display:block;left:-140px}
   .tramo .a1{left:-140px;animation:pasaH 11s linear 1.2s infinite,rebote .45s ease-in-out infinite alternate}
   .tramo .a2{animation:pasaH 15s linear 6s infinite,rebote .5s ease-in-out .1s infinite alternate}
@@ -393,7 +392,7 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
 .cc.c2{left:58%}.cc.c2 img{width:clamp(126px,20vw,220px)}
 .cc:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 .cc .globo{bottom:92%}
-@media (prefers-reduced-motion:no-preference){
+@media screen{
   .escena .nube{animation:nube 40s linear infinite}.escena .n2{animation-duration:55s}
   .pj img{animation:respira 3.4s ease-in-out infinite alternate}
   .pj.luna img{animation-delay:-1.1s}.pj.crema img{animation-delay:-2.2s}.pj.mascota img{animation-delay:-.6s}
@@ -771,6 +770,7 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
       <span class="pend">PENDIENTE textos legales</span>
     </div>
   </div>
+  <p class="nota-anim"><button type="button" class="btn-anim" id="btnAnim" aria-pressed="false">Pausar animaciones</button></p>
 </footer>
 
 <!-- COMPONENTE: barra fija móvil + hoja de elección de centro (compartido) -->
@@ -1079,6 +1079,10 @@ pintar();
 actualizar();
 if (window.ambarEdad) window.ambarEdad();
 }
+
+(function(){var b=document.getElementById("btnAnim");if(!b)return;var r=document.documentElement;
+function pinta(){var off=r.classList.contains("sin-anim");b.textContent=off?"Activar animaciones":"Pausar animaciones";b.setAttribute("aria-pressed",off?"true":"false");}
+b.addEventListener("click",function(){var off=!r.classList.contains("sin-anim");r.classList.toggle("sin-anim",off);try{localStorage.setItem("ambar-anim",off?"no":"si")}catch(e){}pinta();});pinta();})();
 </script>
 </body>
 </html>
